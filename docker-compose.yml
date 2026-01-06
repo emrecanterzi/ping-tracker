@@ -1,0 +1,38 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DB_CONN_STRING=postgres://pingtracker:pingtracker@db:5432/ping-tracker?sslmode=disable
+      - JWT_SECRET=your_super_secret_key_here
+      - WORKER_POOL_SIZE=10
+
+  db:
+    image: postgres:15-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: pingtracker
+      POSTGRES_PASSWORD: pingtracker
+      POSTGRES_DB: ping-tracker
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pingtracker -d ping-tracker"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3001:80"
+    depends_on:
+      - app
+
+volumes:
+  postgres_data:

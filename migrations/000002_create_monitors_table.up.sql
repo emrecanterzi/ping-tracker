@@ -1,0 +1,16 @@
+CREATE TYPE monitor_status AS ENUM ('idle', 'processing', 'paused');
+
+
+CREATE TABLE IF NOT EXISTS monitors (
+	id UUID PRIMARY KEY,
+	name TEXT NOT NULL,
+	url TEXT NOT NULL,
+	interval INTEGER NOT NULL,
+	timeout INTEGER NOT NULL,
+	status monitor_status NOT NULL DEFAULT 'idle',
+	last_checked_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+	user_id UUID NOT NULL,
+	created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+	updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
